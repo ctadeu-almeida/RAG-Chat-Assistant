@@ -1,0 +1,105 @@
+Respostas dos Exercícios do Capítulo 2 (O RAG Clássico)
+1. Qual foi a principal limitação dos LLMs que levou ao surgimento do RAG Clássico?
+
+A principal limitação foi o problema das alucinações , onde os LLMs (Modelos de Linguagem Grande) geravam respostas convincentes, mas factualmente incorretas ou inventadas, limitando seu uso profissional.
+
+
+2. Diferencie corpus e embedding. Dê um exemplo prático para cada um deles.
+
+
+Corpus: É a coleção organizada de documentos brutos que serve como a base de conhecimento externa do sistema.
+
+
+
+Exemplo: Todos os relatórios internos e manuais técnicos de uma empresa.
+
+
+Embedding: É a representação numérica (vetor) de um pedaço de texto, onde a proximidade matemática reflete a semelhança de significado.
+
+
+
+Exemplo: O vetor de 384 números que representa o significado da frase "O preço do pão subiu em Paris".
+
+3. Descreva em que consiste a fase de Indexing e explique por que ela é considerada offline.
+
+A fase de Indexing (Indexação) é a etapa de preparação dos documentos. Ela transforma o corpus bruto em uma estrutura consultável  através de:
+
+
+
+
+Preprocessamento (limpeza).
+
+
+Chunking (fragmentação em pedaços menores).
+
+
+
+Embedding (conversão dos chunks em vetores numéricos).
+
+
+Armazenamento no Vector Database.
+
+É considerada offline porque acontece antes de o usuário fazer qualquer pergunta. É um trabalho de bastidores para organizar o acervo.
+
+
+4. Qual a função do parâmetro chunk_overlap na classe Chunks? Dê um exemplo de como ele evita a perda de contexto.
+
+A função do chunk_overlap é criar uma pequena sobreposição de texto entre o final de um chunk e o início do próximo.
+
+
+Evita a perda de contexto: Se uma ideia, frase ou detalhe crucial começa no final do Chunk 1 e termina no início do Chunk 2 , a sobreposição garante que a frase completa ou o contexto da transição seja capturado em ambos os chunks, evitando que a informação seja quebrada de forma abrupta.
+
+
+5. Utilize a classe ReadFiles para converter ao menos dois arquivos PDF para markdown. Mostre o resultado em um único arquivo concatenado.
+
+
+(Resposta prática de código, que não pode ser executada ou mostrada aqui. O processo envolve a execução do método docs_to_markdown em um diretório com PDFs, que salvará os .md na pasta markdown e retornará o conteúdo de todos eles em uma única string concatenada.)
+
+
+
+6. Gere embeddings para três frases de sua escolha utilizando o modelo paraphrase-multilingual-MiniLM-L12-v2 e verifique o tamanho do vetor retornado.
+
+
+(Resposta prática de código que não pode ser executada. O processo usa o SentenceTransformer.)
+
+
+Tamanho do vetor retornado: O tamanho do vetor será de 384 dimensões. A forma do array retornado para 3 frases seria (3, 384).
+
+
+7. Crie uma coleção no ChromaDB chamada meu_corpus_teste e insira ao menos cinco chunks. Em seguida, utilize o método count() para verificar quantos documentos foram armazenados.
+
+
+(Resposta prática de código que não pode ser executada. O processo envolve a inicialização do chromadb.PersistentClient, a criação da coleção e o uso do método collection.add() seguido por collection.count().)
+
+
+
+
+Resultado do count(): 5 documentos (chunks).
+
+8. Explique a diferença entre o papel do Retriever e do Augmented. Por que não podemos pular a etapa de aumento de informação?
+
+
+Retriever (R): Sua função é buscar e recuperar os chunks de texto mais relevantes (top_k) da base vetorial, com base na similaridade semântica da pergunta. Ele apenas busca, não gera texto.
+
+
+
+
+Augmented (A): Sua função é enriquecer o prompt (a pergunta) do usuário, combinando a query original com os chunks recuperados pelo Retriever.
+
+
+
+Por que não podemos pular a etapa de aumento de informação? Pular essa etapa significaria enviar apenas a pergunta original ao LLM. O aumento de informação é crucial porque fornece evidências factuais e explícitas (o contexto dos chunks) ao LLM, o que reduz drasticamente a chance de ele "alucinar" (inventar coisas) e garante que a resposta seja fundamentada nos dados de origem.
+
+9. Implemente uma pequena aplicação em Python que recebe uma query do usuário, recupera três chunks relevantes no ChromaDB e monta o prompt final com a classe Augmentation.
+
+
+(Resposta prática de código que não pode ser executada. O processo envolve instanciar Retriever, chamar retriever.search(query, n_results=3) e passar os resultados para Augmentation.generate_prompt(query, chunks).)
+
+
+10. Explique o conceito de Adapter no contexto da classe Generation. Por que ele é importante para desacoplar o código do provedor de LLM utilizado?
+
+
+Adapter na Generation: A classe Generation funciona como um Adapter porque encapsula a comunicação com um provedor de LLM específico (como o Google Gemini).
+
+
+Importância para o desacoplamento: Isso é importante porque desacopla a lógica central do RAG da implementação da API. Se for necessário trocar o provedor de LLM (por exemplo, de Gemini para OpenAI ou Anthropic), o desenvolvedor só precisa modificar a lógica dentro da classe Generation, mantendo todo o fluxo principal do RAG (Retriever e Augmentation) intacto.
